@@ -1,13 +1,11 @@
 mod app;
-
-use app::*;
-use leptos::prelude::*;
+mod components;
+mod models;
+mod pages;
+mod state;
+mod tauri;
 
 fn main() {
     console_error_panic_hook::set_once();
-    mount_to_body(|| {
-        view! {
-            <App/>
-        }
-    })
+    leptos::mount::mount_to_body(app::App);
 }

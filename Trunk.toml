@@ -2,8 +2,14 @@
 target = "./index.html"
 
 [watch]
-ignore = ["./src-tauri"]
+ignore = ["./src-tauri", "./node_modules", "./public/app.css"]
 
 [serve]
 port = 1420
 open = false
+
+# Tailwind build before trunk bundles. Run `npm install` once.
+[[hooks]]
+stage = "pre_build"
+command = "npm"
+command_arguments = ["run", "css"]
