@@ -18,8 +18,13 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+daily_report_macros = { path = "daily_report_macros" }
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
+tauri-plugin-store = "2.4.2"
+tauri-plugin-dialog = "2.6.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "sqlite"] }
+chrono = "0.4.44"
+csv = "1.4.0"

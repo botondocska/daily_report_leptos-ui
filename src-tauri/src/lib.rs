@@ -1,14 +1,142 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+mod commands;
+mod db;
+mod models;
+mod services;
+
+use std::sync::{Arc, RwLock};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_store::Builder::default().build())
+        .manage(AppState {
+            pool: Arc::new(RwLock::new(None)),
+            connected_path: Arc::new(RwLock::new(None)),
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::app_settings::get_app_settings_by_id,
+            commands::app_settings::insert_app_settings,
+            commands::app_settings::update_app_settings,
+            commands::app_settings::delete_app_settings,
+            commands::enum_values::get_mnb_standard_values,
+            commands::enum_values::get_is_domestic_values,
+            commands::enum_values::get_bank_to_bank_values,
+            commands::enum_values::get_spot_type_values,
+            commands::enum_values::get_transaction_type_values,
+            commands::enum_values::get_transaction_compound_values,
+            commands::enum_values::get_techn_flag_values,
+            commands::enum_values::get_margin_account_values,
+            commands::enum_values::get_maturity_type_values,
+            commands::enum_values::get_otc_values,
+            commands::enum_values::get_deposit_transaction_type_values,
+            commands::enum_values::get_deposit_maturity_type_values,
+            commands::enum_values::get_forward_event_type_values,
+            commands::enum_values::get_forward_maturity_type_values,
+            commands::enum_values::get_security_transaction_type_values,
+            commands::enum_values::get_security_security_type_values,
+            commands::enum_values::get_security_issuer_values,
+            commands::enum_values::get_security_maturity_type_values,
+            commands::enum_values::get_stock_stock_title_values,
+            commands::enum_values::get_swap_sws_type_values,
+            commands::enum_values::get_swap_swt_type_values,
+            commands::db::is_database_connected,
+            commands::db::get_default_db_folder,
+            commands::db::get_or_init_db_paths,
+            commands::db::get_saved_db_paths,
+            commands::db::remove_db_path,
+            commands::db::create_database,
+            commands::db::connect_database,
+            commands::currency::get_currencies,
+            commands::currency::get_currency_isos,
+            commands::currency::get_currency,
+            commands::currency::insert_currency,
+            commands::currency::update_currency,
+            commands::currency::delete_currency,
+            commands::currency::import_currencies_from_csv,
+            commands::currency::export_currencies_to_csv,
+            commands::foreign_exchange_holiday::get_foreign_exchange_holidays,
+            commands::foreign_exchange_holiday::get_foreign_exchange_holiday,
+            commands::foreign_exchange_holiday::insert_foreign_exchange_holiday,
+            commands::foreign_exchange_holiday::update_foreign_exchange_holiday,
+            commands::foreign_exchange_holiday::delete_foreign_exchange_holiday,
+            commands::foreign_exchange_holiday::get_holidays_for_currency,
+            commands::partner::get_partners,
+            commands::partner::get_partner,
+            commands::partner::get_partner_ids,
+            commands::partner::insert_partner,
+            commands::partner::update_partner,
+            commands::partner::delete_partner,
+            commands::partner::import_partners_from_csv,
+            commands::partner::export_partners_to_csv,
+            commands::data_inter_bank_b_and_p::get_data_inter_bank_b_and_ps,
+            commands::data_inter_bank_b_and_p::get_data_inter_bank_b_and_p_by_id,
+            commands::data_inter_bank_b_and_p::insert_data_inter_bank_b_and_p,
+            commands::data_inter_bank_b_and_p::update_data_inter_bank_b_and_p,
+            commands::data_inter_bank_b_and_p::delete_data_inter_bank_b_and_p,
+            commands::data_inter_bank_b_and_p::export_data_inter_bank_b_and_ps_to_csv,
+            commands::data_inter_bank_b_and_p::import_data_inter_bank_b_and_ps_from_csv,
+            commands::data_other_bank_b_and_p::get_data_other_bank_b_and_ps,
+            commands::data_other_bank_b_and_p::get_data_other_bank_b_and_p_by_id,
+            commands::data_other_bank_b_and_p::insert_data_other_bank_b_and_p,
+            commands::data_other_bank_b_and_p::update_data_other_bank_b_and_p,
+            commands::data_other_bank_b_and_p::delete_data_other_bank_b_and_p,
+            commands::data_other_bank_b_and_p::export_data_other_bank_b_and_ps_to_csv,
+            commands::data_other_bank_b_and_p::import_data_other_bank_b_and_ps_from_csv,
+            commands::data_security::get_data_securities,
+            commands::data_security::get_data_security_by_id,
+            commands::data_security::insert_data_security,
+            commands::data_security::update_data_security,
+            commands::data_security::delete_data_security,
+            commands::data_security::export_data_securities_to_csv,
+            commands::data_security::import_data_securities_from_csv,
+            commands::data_stock::get_data_stocks,
+            commands::data_stock::get_data_stock_by_id,
+            commands::data_stock::insert_data_stock,
+            commands::data_stock::update_data_stock,
+            commands::data_stock::delete_data_stock,
+            commands::data_stock::export_data_stocks_to_csv,
+            commands::data_stock::import_data_stocks_from_csv,
+            commands::data_spot::get_data_spots,
+            commands::data_spot::get_data_spot_by_id,
+            commands::data_spot::insert_data_spot,
+            commands::data_spot::update_data_spot,
+            commands::data_spot::delete_data_spot,
+            commands::data_spot::export_data_spots_to_csv,
+            commands::data_spot::import_data_spots_from_csv,
+            commands::data_forward::get_data_forwards,
+            commands::data_forward::get_data_forward_by_id,
+            commands::data_forward::insert_data_forward,
+            commands::data_forward::update_data_forward,
+            commands::data_forward::delete_data_forward,
+            commands::data_forward::export_data_forwards_to_csv,
+            commands::data_forward::import_data_forwards_from_csv,
+            commands::data_swap::get_data_swaps,
+            commands::data_swap::get_data_swap_by_id,
+            commands::data_swap::insert_data_swap,
+            commands::data_swap::update_data_swap,
+            commands::data_swap::delete_data_swap,
+            commands::data_swap::export_data_swaps_to_csv,
+            commands::data_swap::import_data_swaps_from_csv,
+            commands::rate::get_rates,
+            commands::rate::get_rate_by_id,
+            commands::rate::insert_rate,
+            commands::rate::update_rate,
+            commands::rate::delete_rate,
+            commands::rate::export_rates_to_csv,
+            commands::rate::import_rates_from_csv,
+            commands::fx_transaction::get_fx_transactions,
+            commands::fx_transaction::export_fx_transactions_to_csv,
+            commands::report_stock::get_report_stocks,
+            commands::report_stock::export_report_stocks_to_csv,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+pub struct AppState {
+    pub pool: Arc<RwLock<Option<db::DbPool>>>,
+    pub connected_path: Arc<RwLock<Option<String>>>,
 }

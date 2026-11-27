@@ -1,0 +1,2 @@
+-- this file is for the database validation only. Do not add data, or rename the file, or it will break the validation process. 
+-- If you need to add a migration, create a new file with the same format, and add your migration script there.
