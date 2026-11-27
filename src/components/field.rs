@@ -1,80 +1,167 @@
 use leptos::prelude::*;
 
-/// Labeled text input bound to a String signal. Label linked via id.
+pub const GRID: &str = "grid grid-cols-1 md:grid-cols-2 gap-3";
+
+/// Lens onto one value. Copy.
+pub struct Bind<V: Send + Sync + 'static> {
+    pub val: Signal<V>,
+    pub set: Callback<V>,
+}
+impl<V: Send + Sync + 'static> Clone for Bind<V> {
+    fn clone(&self) -> Self { *self }
+}
+impl<V: Send + Sync + 'static> Copy for Bind<V> {}
+impl<V: Clone + Send + Sync + 'static> Bind<V> {
+    pub fn from_signal(s: RwSignal<V>) -> Self {
+        Self { val: s.into(), set: Callback::new(move |v| s.set(v)) }
+    }
+}
+
+/// `bind!(draft_signal, field)` -> Bind<FieldType>
+#[macro_export]
+macro_rules! bind {
+    ($d:expr, $f:ident) => {{
+        let d = $d;
+        $crate::components::field::Bind {
+            val: ::leptos::prelude::Signal::derive(move || {
+                ::leptos::prelude::With::with(&d, |x| x.$f.clone())
+            }),
+            set: ::leptos::prelude::Callback::new(move |v| {
+                ::leptos::prelude::Update::update(&d, |x| x.$f = v)
+            }),
+        }
+    }};
+}
+
+/// Load string list from backend command.
+pub fn use_list(cmd: &'static str) -> Signal<Vec<String>> {
+    let s = RwSignal::new(Vec::<String>::new());
+    leptos::task::spawn_local_scoped(async move {
+        match crate::tauri::call0::<Vec<String>>(cmd).await {
+            Ok(v) => s.set(v),
+            Err(e) => crate::state::handle_err(e),
+        }
+    });
+    s.into()
+}
+
 #[component]
 pub fn TextField(
     #[prop(into)] label: String,
-    value: RwSignal<String>,
+    value: Bind<String>,
     #[prop(default = "text")] kind: &'static str,
     #[prop(optional)] required: bool,
 ) -> impl IntoView {
-    let id = format!("f-{}", label.to_lowercase().replace(' ', "-"));
-    let for_id = id.clone();
     view! {
-        <label class="form-control w-full" for=for_id>
-            <span class="label-text mb-1">{label}</span>
-            <input id=id class="input input-bordered w-full" type=kind required=required
-                prop:value=move || value.get()
-                on:input=move |e| value.set(event_target_value(&e)) />
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" type=kind required=required
+                prop:value=move || value.val.get()
+                on:input=move |e| value.set.run(event_target_value(&e)) />
         </label>
     }
 }
 
-/// Number input bound to f64 signal.
 #[component]
-pub fn NumberField(
-    #[prop(into)] label: String,
-    value: RwSignal<f64>,
-    #[prop(default = "any")] step: &'static str,
-) -> impl IntoView {
-    let id = format!("f-{}", label.to_lowercase().replace(' ', "-"));
-    let for_id = id.clone();
+pub fn OptTextField(#[prop(into)] label: String, value: Bind<Option<String>>) -> impl IntoView {
     view! {
-        <label class="form-control w-full" for=for_id>
-            <span class="label-text mb-1">{label}</span>
-            <input id=id class="input input-bordered w-full" type="number" step=step
-                prop:value=move || value.get().to_string()
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" type="text"
+                prop:value=move || value.val.get().unwrap_or_default()
                 on:input=move |e| {
-                    if let Ok(v) = event_target_value(&e).parse::<f64>() {
-                        value.set(v);
-                    }
+                    let v = event_target_value(&e);
+                    value.set.run(if v.is_empty() { None } else { Some(v) });
                 } />
         </label>
     }
 }
 
-/// Select bound to String signal.
+#[component]
+pub fn DateField(#[prop(into)] label: String, value: Bind<String>) -> impl IntoView {
+    view! {
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" type="date" required=true
+                prop:value=move || value.val.get().chars().take(10).collect::<String>()
+                on:input=move |e| value.set.run(event_target_value(&e)) />
+        </label>
+    }
+}
+
+#[component]
+pub fn TimeField(#[prop(into)] label: String, value: Bind<Option<String>>) -> impl IntoView {
+    view! {
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" type="time" step="1"
+                prop:value=move || value.val.get().unwrap_or_default()
+                on:input=move |e| {
+                    let mut v = event_target_value(&e);
+                    if v.len() == 5 { v.push_str(":00"); }
+                    value.set.run(if v.is_empty() { None } else { Some(v) });
+                } />
+        </label>
+    }
+}
+
+/// Initial value set once (no re-sync while typing "1.").
+#[component]
+pub fn NumField(#[prop(into)] label: String, value: Bind<f64>) -> impl IntoView {
+    let init = value.val.get_untracked().to_string();
+    view! {
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" type="number" step="any" required=true value=init
+                on:input=move |e| {
+                    if let Ok(v) = event_target_value(&e).parse::<f64>() { value.set.run(v); }
+                } />
+        </label>
+    }
+}
+
+#[component]
+pub fn IntField(#[prop(into)] label: String, value: Bind<i64>) -> impl IntoView {
+    let init = value.val.get_untracked().to_string();
+    view! {
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" type="number" step="1" required=true value=init
+                on:input=move |e| {
+                    if let Ok(v) = event_target_value(&e).parse::<i64>() { value.set.run(v); }
+                } />
+        </label>
+    }
+}
+
 #[component]
 pub fn SelectField(
     #[prop(into)] label: String,
-    value: RwSignal<String>,
+    value: Bind<String>,
     #[prop(into)] options: Signal<Vec<String>>,
 ) -> impl IntoView {
-    let id = format!("f-{}", label.to_lowercase().replace(' ', "-"));
-    let for_id = id.clone();
     view! {
-        <label class="form-control w-full" for=for_id>
-            <span class="label-text mb-1">{label}</span>
-            <select id=id class="select select-bordered w-full"
-                prop:value=move || value.get()
-                on:change=move |e| value.set(event_target_value(&e))>
-                <For each=move || options.get() key=|o| o.clone() let:o>
-                    <option value=o.clone()>{o.clone()}</option>
-                </For>
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <select class="select w-full" required=true
+                on:change=move |e| value.set.run(event_target_value(&e))>
+                <option value="" selected=move || value.val.get().is_empty()>"—"</option>
+                {move || options.get().into_iter().map(|o| {
+                    let o2 = o.clone();
+                    view! { <option value=o.clone() selected=move || value.val.get() == o2>{o}</option> }
+                }).collect_view()}
             </select>
         </label>
     }
 }
 
-/// Checkbox bound to bool signal.
+/// Read-only labeled value.
 #[component]
-pub fn CheckField(#[prop(into)] label: String, value: RwSignal<bool>) -> impl IntoView {
+pub fn RoField(#[prop(into)] label: String, #[prop(into)] value: Signal<String>) -> impl IntoView {
     view! {
-        <label class="label cursor-pointer justify-start gap-3">
-            <input type="checkbox" class="checkbox"
-                prop:checked=move || value.get()
-                on:change=move |e| value.set(event_target_checked(&e)) />
-            <span class="label-text">{label}</span>
+        <label class="flex flex-col gap-1">
+            <span class="text-sm">{label}</span>
+            <input class="input w-full" readonly=true prop:value=move || value.get() />
         </label>
     }
 }

@@ -3,7 +3,7 @@ use leptos_router::components::{Route, Router, Routes};
 use leptos_router::path;
 
 use crate::components::{layout::Layout, toast::Toasts};
-use crate::pages::Todo;
+use crate::pages::*;
 use crate::state::AppState;
 
 #[component]
@@ -17,21 +17,21 @@ pub fn App() -> impl IntoView {
         <Router>
             <Layout>
                 <Routes fallback=|| view! { <Todo title="Not found" /> }>
-                    <Route path=path!("/") view=|| view! { <Todo title="Home" /> } />
-                    <Route path=path!("/database-setup") view=|| view! { <Todo title="Database setup" /> } />
-                    <Route path=path!("/settings") view=|| view! { <Todo title="Settings" /> } />
-                    <Route path=path!("/currencies") view=|| view! { <Todo title="Currencies" /> } />
-                    <Route path=path!("/rates") view=|| view! { <Todo title="Rates" /> } />
-                    <Route path=path!("/partners") view=|| view! { <Todo title="Partners" /> } />
-                    <Route path=path!("/spots") view=|| view! { <Todo title="Spots" /> } />
-                    <Route path=path!("/forwards") view=|| view! { <Todo title="Forwards" /> } />
-                    <Route path=path!("/swaps") view=|| view! { <Todo title="Swaps" /> } />
-                    <Route path=path!("/interbank") view=|| view! { <Todo title="Interbank B&P" /> } />
-                    <Route path=path!("/otherbank") view=|| view! { <Todo title="Other bank B&P" /> } />
-                    <Route path=path!("/securities") view=|| view! { <Todo title="Securities" /> } />
-                    <Route path=path!("/stocks") view=|| view! { <Todo title="Stocks" /> } />
-                    <Route path=path!("/holidays") view=|| view! { <Todo title="Holidays" /> } />
-                    <Route path=path!("/reports") view=|| view! { <Todo title="Reports" /> } />
+                    <Route path=path!("/") view=Home />
+                    <Route path=path!("/database-setup") view=DatabaseSetup />
+                    <Route path=path!("/settings") view=SettingsPage />
+                    <Route path=path!("/currencies") view=CurrenciesPage />
+                    <Route path=path!("/rates") view=RatesPage />
+                    <Route path=path!("/partners") view=PartnersPage />
+                    <Route path=path!("/spots") view=SpotsPage />
+                    <Route path=path!("/forwards") view=ForwardsPage />
+                    <Route path=path!("/swaps") view=SwapsPage />
+                    <Route path=path!("/interbank") view=InterBankPage />
+                    <Route path=path!("/otherbank") view=OtherBankPage />
+                    <Route path=path!("/securities") view=SecuritiesPage />
+                    <Route path=path!("/stocks") view=StocksPage />
+                    <Route path=path!("/holidays") view=HolidaysPage />
+                    <Route path=path!("/reports") view=ReportsPage />
                 </Routes>
             </Layout>
         </Router>

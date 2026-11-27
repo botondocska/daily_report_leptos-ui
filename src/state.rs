@@ -29,11 +29,12 @@ impl AppState {
 
     /// Reload settings; flips `db_connected` by result.
     pub fn reload(self) {
-        leptos::task::spawn_local(async move {
-            match tauri::call0::<Option<AppSettings>>("get_app_settings").await {
+        let toasts = expect_context::<Toasts>();
+        leptos::task::spawn_local_scoped(async move {
+            match tauri::call::<_, AppSettings>("get_app_settings_by_id", &tauri::id_arg(1)).await {
                 Ok(s) => {
                     self.db_connected.set(Some(true));
-                    self.settings.set(s);
+                    self.settings.set(Some(s));
                 }
                 Err(e) if e == tauri::NO_DB => {
                     self.db_connected.set(Some(false));
@@ -41,7 +42,7 @@ impl AppState {
                 }
                 Err(e) => {
                     self.db_connected.set(Some(true));
-                    expect_context::<Toasts>().error(e);
+                    toasts.error(e);
                 }
             }
             self.refresh.update(|n| *n += 1);
