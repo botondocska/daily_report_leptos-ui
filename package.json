@@ -1,0 +1,13 @@
+{
+  "name": "daily-report-leptos-ui",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i input.css -o public/app.css",
+    "css:watch": "tailwindcss -i input.css -o public/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "daisyui": "^5.0.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

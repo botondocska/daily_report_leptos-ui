@@ -3,3 +3,5 @@
 /Cargo.lock
 src-tauri/.env
 src-tauri/target/
+/node_modules/
+/public/app.css
