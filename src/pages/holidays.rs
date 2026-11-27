@@ -39,13 +39,13 @@ pub fn HolidaysPage() -> impl IntoView {
         load();
     });
 
-    let on_sel = Callback::new(move |e: SelectionChangeEvent<Holiday>| {
+    let on_sel = move |e: SelectionChangeEvent<Holiday>| {
         if e.selected {
-            sel.set(Some((e.row_index, e.row)));
+            sel.set(Some((e.row_index, e.row.get_untracked())));
         } else if sel.with_untracked(|s| s.as_ref().map(|x| x.0) == Some(e.row_index)) {
             sel.set(None);
         }
-    });
+    };
 
     let add = move |_| {
         let (i, d) = (iso.get_untracked(), date.get_untracked());

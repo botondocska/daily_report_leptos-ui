@@ -46,13 +46,13 @@ macro_rules! crud_page {
             };
             reload();
 
-            let on_sel = Callback::new(move |e: SelectionChangeEvent<$model>| {
+            let on_sel = move |e: SelectionChangeEvent<$model>| {
                 if e.selected {
-                    sel_row.set(Some((e.row_index, e.row)));
+                    sel_row.set(Some((e.row_index, e.row.get_untracked())));
                 } else if sel_row.with_untracked(|s| s.as_ref().map(|x| x.0) == Some(e.row_index)) {
                     sel_row.set(None);
                 }
-            });
+            };
 
             let on_add = move |_| {
                 draft.set(<$model>::default());

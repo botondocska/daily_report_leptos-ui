@@ -33,13 +33,13 @@ pub fn DatabaseSetup() -> impl IntoView {
         if let Ok(f) = tauri::call0::<String>("get_default_db_folder").await { folder.set(f); }
     });
 
-    let on_sel = Callback::new(move |e: SelectionChangeEvent<DbPath>| {
+    let on_sel = move |e: SelectionChangeEvent<DbPath>| {
         if e.selected {
-            sel.set(Some((e.row_index, e.row)));
+            sel.set(Some((e.row_index, e.row.get_untracked())));
         } else if sel.with_untracked(|s| s.as_ref().map(|x| x.0) == Some(e.row_index)) {
             sel.set(None);
         }
-    });
+    };
 
     let browse = move |_| {
         leptos::task::spawn_local_scoped(async move {

@@ -1,5 +1,6 @@
 use leptos_struct_table::*;
 use serde::{Deserialize, Serialize};
+use leptos::prelude::Get;
 
 macro_rules! tm {
     ($($t:tt)*) => {
@@ -189,21 +190,21 @@ tm! { pub struct FxTransaction {
 
 tm! { pub struct ReportStock {
     #[table(title = "Deviza ISO")] pub currency_id: String,
-    #[table(title = "NOSTRO", format(precision = 2))] pub nostro: f64,
-    #[table(title = "BKR", format(precision = 2))] pub bkr: f64,
-    #[table(title = "BKH", format(precision = 2))] pub bkh: f64,
-    #[table(title = "FKR", format(precision = 2))] pub fkr: f64,
-    #[table(title = "FKH", format(precision = 2))] pub fkh: f64,
-    #[table(title = "EPK", format(precision = 2))] pub epk: f64,
-    #[table(title = "ELE", format(precision = 2))] pub ele: f64,
-    #[table(title = "PENZTAR", format(precision = 2))] pub penztar: f64,
-    #[table(title = "LOROB", format(precision = 2))] pub lorob: f64,
-    #[table(title = "LOROE", format(precision = 2))] pub loroe: f64,
-    #[table(title = "BFR", format(precision = 2))] pub bfr: f64,
-    #[table(title = "BFH", format(precision = 2))] pub bfh: f64,
-    #[table(title = "FFR", format(precision = 2))] pub ffr: f64,
-    #[table(title = "FFH", format(precision = 2))] pub ffh: f64,
-    #[table(title = "EPT", format(precision = 2))] pub ept: f64,
-    #[table(title = "ELF", format(precision = 2))] pub elf: f64,
-    #[table(title = "DEVTOKE", format(precision = 2))] pub devtoke: f64,
+    #[table(title = "NOSTRO", format(precision = 2usize))] pub nostro: f64,
+    #[table(title = "BKR", format(precision = 2usize))] pub bkr: f64,
+    #[table(title = "BKH", format(precision = 2usize))] pub bkh: f64,
+    #[table(title = "FKR", format(precision = 2usize))] pub fkr: f64,
+    #[table(title = "FKH", format(precision = 2usize))] pub fkh: f64,
+    #[table(title = "EPK", format(precision = 2usize))] pub epk: f64,
+    #[table(title = "ELE", format(precision = 2usize))] pub ele: f64,
+    #[table(title = "PENZTAR", format(precision = 2usize))] pub penztar: f64,
+    #[table(title = "LOROB", format(precision = 2usize))] pub lorob: f64,
+    #[table(title = "LOROE", format(precision = 2usize))] pub loroe: f64,
+    #[table(title = "BFR", format(precision = 2usize))] pub bfr: f64,
+    #[table(title = "BFH", format(precision = 2usize))] pub bfh: f64,
+    #[table(title = "FFR", format(precision = 2usize))] pub ffr: f64,
+    #[table(title = "FFH", format(precision = 2usize))] pub ffh: f64,
+    #[table(title = "EPT", format(precision = 2usize))] pub ept: f64,
+    #[table(title = "ELF", format(precision = 2usize))] pub elf: f64,
+    #[table(title = "DEVTOKE", format(precision = 2usize))] pub devtoke: f64,
 } }

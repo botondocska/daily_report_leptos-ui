@@ -79,11 +79,12 @@ pub fn OptTextField(#[prop(into)] label: String, value: Bind<Option<String>>) ->
 
 #[component]
 pub fn DateField(#[prop(into)] label: String, value: Bind<String>) -> impl IntoView {
+    let shown = move || value.val.get().chars().take(10).collect::<String>();
     view! {
         <label class="flex flex-col gap-1">
             <span class="text-sm">{label}</span>
             <input class="input w-full" type="date" required=true
-                prop:value=move || value.val.get().chars().take(10).collect::<String>()
+                prop:value=shown
                 on:input=move |e| value.set.run(event_target_value(&e)) />
         </label>
     }
@@ -148,7 +149,8 @@ pub fn SelectField(
                 <option value="" selected=move || value.val.get().is_empty()>"—"</option>
                 {move || options.get().into_iter().map(|o| {
                     let o2 = o.clone();
-                    view! { <option value=o.clone() selected=move || value.val.get() == o2>{o}</option> }
+                    let o3 = o.clone();
+                    view! { <option value=o3 selected=move || value.val.get() == o2>{o}</option> }
                 }).collect_view()}
             </select>
         </label>
